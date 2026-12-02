@@ -1,0 +1,1448 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Habarlaşma</title>
+  <style>
+    @keyframes borderSpin {
+      0% { --rot: 0deg; }
+      100% { --rot: 360deg; }
+    }
+
+    @property --rot {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --bg-outer: #070b14;
+      --bg-card: #101828;
+      --bg-panel: #172238;
+      --bg-soft: #1e2d4a;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --line: rgba(148, 163, 184, 0.22);
+      --accent-1: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-3: #22c55e;
+      --btn-bg: #1e293b;
+      --btn-text: #f8fafc;
+      --btn-radius: 10px;
+      --card-radius: 22px;
+      --bubble-radius: 15px;
+      --msg-out-1: #0284c7;
+      --msg-out-2: #7c3aed;
+      --msg-in-1: #1e293b;
+      --msg-in-2: #0f766e;
+      --msg-size: 14px;
+    }
+
+    body[data-theme="neon"] {
+      --bg-outer: #050811;
+      --bg-card: #0b1222;
+      --bg-panel: #111b33;
+      --bg-soft: #182647;
+      --accent-1: #00f5d4;
+      --accent-2: #f72585;
+      --accent-3: #fee440;
+    }
+
+    body[data-theme="amber"] {
+      --bg-outer: #120c07;
+      --bg-card: #1c130b;
+      --bg-panel: #271b10;
+      --bg-soft: #352415;
+      --accent-1: #f59e0b;
+      --accent-2: #ef4444;
+      --accent-3: #10b981;
+    }
+
+    body[data-theme="emerald"] {
+      --bg-outer: #06110d;
+      --bg-card: #0c1d17;
+      --bg-panel: #132b22;
+      --bg-soft: #1a3b2f;
+      --accent-1: #10b981;
+      --accent-2: #06b6d4;
+      --accent-3: #84cc16;
+    }
+
+    body[data-btn-style="pill"] button,
+    body[data-btn-style="pill"] select {
+      border-radius: 999px;
+    }
+
+    body[data-btn-style="sharp"] button,
+    body[data-btn-style="sharp"] select {
+      border-radius: 4px;
+    }
+
+    body[data-btn-style="outline"] .cat-btn,
+    body[data-btn-style="outline"] .btn-item,
+    body[data-btn-style="outline"] .sub-btn {
+      background: transparent !important;
+      border-color: var(--accent-1) !important;
+      color: var(--accent-1) !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.14), transparent 38%),
+        var(--bg-outer);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 12px calc(38px + env(safe-area-inset-bottom));
+    }
+
+    .outer-frame {
+      width: 100%;
+      max-width: 450px;
+      height: calc(100dvh - 50px - env(safe-area-inset-bottom));
+      max-height: 840px;
+      padding: 2px;
+      border-radius: var(--card-radius);
+      background: conic-gradient(from var(--rot), var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-1));
+      animation: borderSpin 8s linear infinite;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .app-box {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-card);
+      border-radius: calc(var(--card-radius) - 2px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .header {
+      padding: 11px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 3;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select, button {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: 1px solid var(--line);
+      border-radius: var(--btn-radius);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.22);
+    }
+
+    .full-settings {
+      display: none;
+      position: absolute;
+      inset: 50px 0 0 0;
+      background: var(--bg-card);
+      z-index: 10;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .full-settings.open {
+      display: flex;
+    }
+
+    .settings-top {
+      padding: 12px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cat-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      font-size: 13px;
+      background: var(--bg-panel);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cat-panel {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .cat-panel.open {
+      display: block;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+    }
+
+    .row input[type="color"] {
+      width: 34px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .row input[type="range"] {
+      width: 115px;
+      accent-color: var(--accent-1);
+    }
+
+    .messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg-wrap {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      gap: 4px;
+    }
+
+    .msg-wrap.in {
+      align-self: flex-start;
+    }
+
+    .msg-wrap.out {
+      align-self: flex-end;
+    }
+
+    .bubble {
+      padding: 10px 13px;
+      border-radius: var(--bubble-radius);
+      font-size: var(--msg-size);
+      line-height: 1.42;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #ffffff;
+    }
+
+    .msg-wrap.in .bubble {
+      background: linear-gradient(135deg, var(--msg-in-1), var(--msg-in-2));
+      border: 1px solid var(--line);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-wrap.out .bubble {
+      background: linear-gradient(135deg, var(--msg-out-1), var(--msg-out-2));
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble.ignored {
+      filter: blur(6px);
+      opacity: 0.45;
+    }
+
+    .expand-btn {
+      margin-top: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.3);
+      color: #ffffff;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .media-thumb {
+      max-width: 210px;
+      max-height: 180px;
+      border-radius: 10px;
+      display: block;
+      margin-top: 6px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+    }
+
+    .detail-toggle {
+      align-self: flex-start;
+      margin-top: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      border-radius: 6px;
+    }
+
+    .detail-box {
+      display: none;
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .detail-box.open {
+      display: block;
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .msg-wrap.in .meta-bar {
+      justify-content: flex-start;
+    }
+
+    .sym-btn {
+      padding: 1px 6px;
+      font-size: 12px;
+      line-height: 1.2;
+      border-radius: 6px;
+      background: var(--bg-panel);
+    }
+
+    .seen-mark {
+      font-size: 12px;
+      color: var(--accent-3);
+      font-weight: 700;
+    }
+
+    .media-drawer {
+      display: none;
+      padding: 10px 12px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .media-drawer.open {
+      display: block;
+    }
+
+    .grid-types {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .btn-item {
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 12px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .sub-panel {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sub-panel.open {
+      display: flex;
+    }
+
+    .sub-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 8px;
+      background: var(--bg-soft);
+    }
+
+    .composer {
+      padding: 10px 12px 14px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .plus-btn {
+      width: 38px;
+      height: 38px;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #ffffff;
+      border: none;
+    }
+
+    .msg-input {
+      flex: 1;
+      min-height: 38px;
+      max-height: 152px;
+      overflow-y: auto;
+      resize: none;
+      padding: 9px 11px;
+      border-radius: var(--btn-radius);
+      border: 1px solid var(--line);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.35;
+      outline: none;
+    }
+
+    .msg-input:focus {
+      border-color: var(--accent-1);
+    }
+
+    .newline-btn {
+      height: 38px;
+      padding: 0 10px;
+      font-size: 13px;
+      flex-shrink: 0;
+      background: var(--bg-soft);
+    }
+
+    .send-btn {
+      height: 38px;
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #ffffff;
+      border: none;
+    }
+  </style>
+</head>
+<body data-theme="default" data-btn-style="standard">
+  <div class="outer-frame">
+    <div class="app-box">
+      <div class="header">
+        <span class="brand-title" id="tTitle">Habarlaşma</span>
+        <div class="header-actions">
+          <select id="langSelect" aria-label="Language">
+            <option value="tk" selected>Türkmençe</option>
+            <option value="tr">Türkçe</option>
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="zh">中文</option>
+            <option value="ko">한국어</option>
+            <option value="ar">العربية</option>
+          </select>
+          <button type="button" id="settingsBtn">Sazlamalar</button>
+        </div>
+      </div>
+
+      <div class="full-settings" id="fullSettings">
+        <div class="settings-top">
+          <strong id="settingsHeaderTitle">Sazlamalar</strong>
+          <button type="button" id="closeSettingsBtn">✕</button>
+        </div>
+        <div class="settings-body">
+          <button type="button" class="cat-btn" data-cat="themeCat">
+            <span id="catThemeLabel">Tema we Reňk</span>
+            <span>▾</span>
+          </button>
+          <div class="cat-panel" id="themeCat">
+            <div class="row">
+              <span id="lblTheme">Tema</span>
+              <select id="themeSelect">
+                <option value="default" id="optThemeDefault">Gije</option>
+                <option value="neon" id="optThemeNeon">Neon</option>
+                <option value="amber" id="optThemeAmber">Ýyly</option>
+                <option value="emerald" id="optThemeEmerald">Zümerret</option>
+              </select>
+            </div>
+            <div class="row">
+              <span id="lblPalette">Palitra</span>
+              <select id="paletteSelect">
+                <option value="ocean" id="optPalOcean">Asman / Benewşe</option>
+                <option value="sunset" id="optPalSunset">Gyzyl / Mämişi</option>
+                <option value="mint" id="optPalMint">Ýaşyl / Gök</option>
+              </select>
+            </div>
+            <div class="row">
+              <span id="lblAccent">Baş reňk</span>
+              <input type="color" id="accentPicker" value="#38bdf8" />
+            </div>
+            <div class="row">
+              <span id="lblCardRadius">Kert burçy</span>
+              <input type="range" id="cardRadiusRange" min="6" max="32" value="22" />
+            </div>
+            <div class="row">
+              <span id="lblBubbleRadius">Balon burçy</span>
+              <input type="range" id="bubbleRadiusRange" min="4" max="24" value="15" />
+            </div>
+          </div>
+
+          <button type="button" class="cat-btn" data-cat="btnCat">
+            <span id="catBtnLabel">Düwmeler</span>
+            <span>▾</span>
+          </button>
+          <div class="cat-panel" id="btnCat">
+            <div class="row">
+              <span id="lblBtnStyle">Düwme görnüşi</span>
+              <select id="btnStyleSelect">
+                <option value="standard" id="optBtnStd">Adaty</option>
+                <option value="pill" id="optBtnPill">Togalak</option>
+                <option value="sharp" id="optBtnSharp">Ýiti</option>
+                <option value="outline" id="optBtnOutline">Çyzykly</option>
+              </select>
+            </div>
+            <div class="row">
+              <span id="lblBtnBg">Düwme reňki</span>
+              <input type="color" id="btnBgPicker" value="#1e293b" />
+            </div>
+            <div class="row">
+              <span id="lblBtnText">Düwme ýazgysy</span>
+              <input type="color" id="btnTextPicker" value="#f8fafc" />
+            </div>
+          </div>
+
+          <button type="button" class="cat-btn" data-cat="chatCat">
+            <span id="catChatLabel">Habarlaşyk</span>
+            <span>▾</span>
+          </button>
+          <div class="cat-panel" id="chatCat">
+            <div class="row">
+              <span id="lblOutColor">Ugradylan balon</span>
+              <input type="color" id="outColorPicker" value="#0284c7" />
+            </div>
+            <div class="row">
+              <span id="lblInColor">Gelýän balon</span>
+              <input type="color" id="inColorPicker" value="#1e293b" />
+            </div>
+            <div class="row">
+              <span id="lblFontSize">Hat ululygy</span>
+              <input type="range" id="fontSizeRange" min="12" max="20" value="14" />
+            </div>
+            <div class="row">
+              <span id="lblAutoDelete">Öçürme wagty</span>
+              <select id="autoDeleteSelect">
+                <option value="0" id="optDelOff">Öçürme</option>
+                <option value="10" id="optDel10">10s</option>
+                <option value="30" id="optDel30">30s</option>
+                <option value="60" id="optDel60">60s</option>
+              </select>
+            </div>
+            <div class="row">
+              <span id="lblPreview">Surat deslapky görnüş</span>
+              <input type="checkbox" id="previewToggle" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+      <div class="media-drawer" id="mediaDrawer">
+        <div class="grid-types">
+          <button type="button" class="btn-item" data-type="mp3" id="bMp3">mp3</button>
+          <button type="button" class="btn-item" data-type="mp4" id="bMp4">mp4</button>
+          <button type="button" class="btn-item" data-type="song" id="bSong">Aýdym</button>
+          <button type="button" class="btn-item" data-type="pdf" id="bPdf">pdf</button>
+          <button type="button" class="btn-item" data-type="photo" id="bPhoto">Foto</button>
+          <button type="button" class="btn-item" data-type="video" id="bVideo">Wideo</button>
+          <button type="button" class="btn-item" data-type="audio" id="bAudio">Ses</button>
+          <button type="button" class="btn-item" data-type="mic" id="bMic">Mikrofon</button>
+          <button type="button" class="btn-item" data-type="all" id="bAll">Ählisi</button>
+        </div>
+
+        <div class="sub-panel" id="photoSubPanel">
+          <button type="button" class="sub-btn" id="instantPhotoBtn">Şol wagtky foto</button>
+          <button type="button" class="sub-btn" id="galleryPhotoBtn">Galereýadan foto</button>
+        </div>
+      </div>
+
+      <form class="composer" id="composer">
+        <button type="button" class="plus-btn" id="plusBtn" aria-label="Options">+</button>
+        <textarea class="msg-input" id="msgInput" rows="1" placeholder="Habar ýazyň..."></textarea>
+        <button type="button" class="newline-btn" id="newlineBtn" title="New line">↵</button>
+        <button type="submit" class="send-btn" id="sendBtn">Ugrat</button>
+      </form>
+
+      <input type="file" id="pickInstantPhoto" accept="image/*" capture="environment" hidden />
+      <input type="file" id="pickGalleryPhoto" accept="image/*" multiple hidden />
+      <input type="file" id="pickMp3" accept=".mp3,audio/mpeg" multiple hidden />
+      <input type="file" id="pickMp4" accept=".mp4,video/mp4" multiple hidden />
+      <input type="file" id="pickSong" accept="audio/*" multiple hidden />
+      <input type="file" id="pickPdf" accept=".pdf,application/pdf" multiple hidden />
+      <input type="file" id="pickVideo" accept="video/*" capture="environment" multiple hidden />
+      <input type="file" id="pickAudio" accept="audio/*" multiple hidden />
+      <input type="file" id="pickAny" multiple hidden />
+    </div>
+  </div>
+
+  <script>
+    const dict = {
+      tk: {
+        title: "Habarlaşma",
+        settings: "Sazlamalar",
+        catTheme: "Tema we Reňk",
+        catBtn: "Düwmeler",
+        catChat: "Habarlaşyk",
+        lblTheme: "Tema",
+        optThemeDefault: "Gije",
+        optThemeNeon: "Neon",
+        optThemeAmber: "Ýyly",
+        optThemeEmerald: "Zümerret",
+        lblPalette: "Palitra",
+        optPalOcean: "Asman / Benewşe",
+        optPalSunset: "Gyzyl / Mämişi",
+        optPalMint: "Ýaşyl / Gök",
+        lblAccent: "Baş reňk",
+        lblCardRadius: "Kert burçy",
+        lblBubbleRadius: "Balon burçy",
+        lblBtnStyle: "Düwme görnüşi",
+        optBtnStd: "Adaty",
+        optBtnPill: "Togalak",
+        optBtnSharp: "Ýiti",
+        optBtnOutline: "Çyzykly",
+        lblBtnBg: "Düwme reňki",
+        lblBtnText: "Düwme ýazgysy",
+        lblOutColor: "Ugradylan balon",
+        lblInColor: "Gelýän balon",
+        lblFontSize: "Hat ululygy",
+        lblAutoDelete: "Öçürme wagty",
+        optDelOff: "Öçürme",
+        optDel10: "10s",
+        optDel30: "30s",
+        optDel60: "60s",
+        lblPreview: "Surat deslapky görnüş",
+        song: "Aýdym",
+        photo: "Foto",
+        video: "Wideo",
+        audio: "Ses",
+        mic: "Mikrofon",
+        all: "Ählisi",
+        instantPhoto: "Şol wagtky foto",
+        galleryPhoto: "Galereýadan foto",
+        ph: "Habar ýazyň...",
+        send: "Ugrat",
+        detailBtn: "Has köp / Jikme-jik",
+        expandMore: "Dowam et",
+        collapseLess: "Kiçelt",
+        micActive: "Mikrofon işjeň",
+        justNow: "şuwagt",
+        minAgo: "{n} min öň",
+        hrAgo: "{n} sag öň",
+        hello: "merhaba"
+      },
+      tr: {
+        title: "Mesajlaşma",
+        settings: "Ayarlar",
+        catTheme: "Tema & Renk",
+        catBtn: "Butonlar",
+        catChat: "Mesajlaşma",
+        lblTheme: "Tema",
+        optThemeDefault: "Gece",
+        optThemeNeon: "Neon",
+        optThemeAmber: "Sıcak",
+        optThemeEmerald: "Zümrüt",
+        lblPalette: "Palet",
+        optPalOcean: "Mavi / Mor",
+        optPalSunset: "Kırmızı / Turuncu",
+        optPalMint: "Yeşil / Camgöbeği",
+        lblAccent: "Ana renk",
+        lblCardRadius: "Kenar köşesi",
+        lblBubbleRadius: "Balon köşesi",
+        lblBtnStyle: "Buton tarzı",
+        optBtnStd: "Standart",
+        optBtnPill: "Oval",
+        optBtnSharp: "Keskin",
+        optBtnOutline: "Çerçeveli",
+        lblBtnBg: "Buton rengi",
+        lblBtnText: "Buton yazısı",
+        lblOutColor: "Gönderilen balon",
+        lblInColor: "Gelen balon",
+        lblFontSize: "Yazı boyutu",
+        lblAutoDelete: "Silinme süresi",
+        optDelOff: "Kapalı",
+        optDel10: "10sn",
+        optDel30: "30sn",
+        optDel60: "60sn",
+        lblPreview: "Fotoğraf önizleme",
+        song: "Şarkı",
+        photo: "Foto",
+        video: "Video",
+        audio: "Ses",
+        mic: "Mikrofon",
+        all: "Hepsi",
+        instantPhoto: "Anlık Foto",
+        galleryPhoto: "Galeriden Foto",
+        ph: "Mesaj yazın...",
+        send: "Gönder",
+        detailBtn: "Daha Fazla / Detay",
+        expandMore: "Devam et",
+        collapseLess: "Küçült",
+        micActive: "Mikrofon aktif",
+        justNow: "az önce",
+        minAgo: "{n} dk önce",
+        hrAgo: "{n} sa önce",
+        hello: "merhaba"
+      },
+      en: {
+        title: "Messaging",
+        settings: "Settings",
+        catTheme: "Theme & Color",
+        catBtn: "Buttons",
+        catChat: "Messaging",
+        lblTheme: "Theme",
+        optThemeDefault: "Night",
+        optThemeNeon: "Neon",
+        optThemeAmber: "Warm",
+        optThemeEmerald: "Emerald",
+        lblPalette: "Palette",
+        optPalOcean: "Sky / Violet",
+        optPalSunset: "Red / Orange",
+        optPalMint: "Green / Cyan",
+        lblAccent: "Accent color",
+        lblCardRadius: "Frame corner",
+        lblBubbleRadius: "Bubble corner",
+        lblBtnStyle: "Button style",
+        optBtnStd: "Standard",
+        optBtnPill: "Pill",
+        optBtnSharp: "Sharp",
+        optBtnOutline: "Outline",
+        lblBtnBg: "Button color",
+        lblBtnText: "Button text",
+        lblOutColor: "Sent bubble",
+        lblInColor: "Received bubble",
+        lblFontSize: "Font size",
+        lblAutoDelete: "Auto delete",
+        optDelOff: "Off",
+        optDel10: "10s",
+        optDel30: "30s",
+        optDel60: "60s",
+        lblPreview: "Photo preview",
+        song: "Song",
+        photo: "Photo",
+        video: "Video",
+        audio: "Audio",
+        mic: "Microphone",
+        all: "All",
+        instantPhoto: "Instant Photo",
+        galleryPhoto: "Gallery Photo",
+        ph: "Type a message...",
+        send: "Send",
+        detailBtn: "More / Details",
+        expandMore: "Continue",
+        collapseLess: "Show less",
+        micActive: "Microphone active",
+        justNow: "just now",
+        minAgo: "{n}m ago",
+        hrAgo: "{n}h ago",
+        hello: "merhaba"
+      },
+      ru: {
+        title: "Переписка",
+        settings: "Настройки",
+        catTheme: "Тема и цвет",
+        catBtn: "Кнопки",
+        catChat: "Переписка",
+        lblTheme: "Тема",
+        optThemeDefault: "Ночь",
+        optThemeNeon: "Неон",
+        optThemeAmber: "Тёплая",
+        optThemeEmerald: "Изумруд",
+        lblPalette: "Палитра",
+        optPalOcean: "Небо / Фиолет",
+        optPalSunset: "Красный / Оранжевый",
+        optPalMint: "Зелёный / Бирюза",
+        lblAccent: "Акцент",
+        lblCardRadius: "Угол рамки",
+        lblBubbleRadius: "Угол пузыря",
+        lblBtnStyle: "Стиль кнопок",
+        optBtnStd: "Обычный",
+        optBtnPill: "Овальный",
+        optBtnSharp: "Острый",
+        optBtnOutline: "Контурный",
+        lblBtnBg: "Цвет кнопок",
+        lblBtnText: "Текст кнопок",
+        lblOutColor: "Исходящий",
+        lblInColor: "Входящий",
+        lblFontSize: "Размер шрифта",
+        lblAutoDelete: "Автоудаление",
+        optDelOff: "Выкл",
+        optDel10: "10с",
+        optDel30: "30с",
+        optDel60: "60с",
+        lblPreview: "Предпросмотр фото",
+        song: "Песня",
+        photo: "Фото",
+        video: "Видео",
+        audio: "Звук",
+        mic: "Микрофон",
+        all: "Всё",
+        instantPhoto: "Моментальное фото",
+        galleryPhoto: "Фото из галереи",
+        ph: "Введите сообщение...",
+        send: "Отправить",
+        detailBtn: "Подробнее / Детали",
+        expandMore: "Продолжить",
+        collapseLess: "Свернуть",
+        micActive: "Микрофон активен",
+        justNow: "только что",
+        minAgo: "{n} мин назад",
+        hrAgo: "{n} ч назад",
+        hello: "merhaba"
+      },
+      zh: {
+        title: "消息",
+        settings: "设置",
+        catTheme: "主题与颜色",
+        catBtn: "按钮",
+        catChat: "消息",
+        lblTheme: "主题",
+        optThemeDefault: "夜间",
+        optThemeNeon: "霓虹",
+        optThemeAmber: "暖色",
+        optThemeEmerald: "翡翠",
+        lblPalette: "配色",
+        optPalOcean: "天蓝 / 紫罗兰",
+        optPalSunset: "红 / 橙",
+        optPalMint: "绿 / 青",
+        lblAccent: "强调色",
+        lblCardRadius: "边框圆角",
+        lblBubbleRadius: "气泡圆角",
+        lblBtnStyle: "按钮样式",
+        optBtnStd: "标准",
+        optBtnPill: "胶囊",
+        optBtnSharp: "直角",
+        optBtnOutline: "描边",
+        lblBtnBg: "按钮颜色",
+        lblBtnText: "按钮文字",
+        lblOutColor: "发送气泡",
+        lblInColor: "接收气泡",
+        lblFontSize: "字体大小",
+        lblAutoDelete: "自动删除",
+        optDelOff: "关闭",
+        optDel10: "10秒",
+        optDel30: "30秒",
+        optDel60: "60秒",
+        lblPreview: "照片预览",
+        song: "歌曲",
+        photo: "照片",
+        video: "视频",
+        audio: "音频",
+        mic: "麦克风",
+        all: "全部",
+        instantPhoto: "即时拍照",
+        galleryPhoto: "相册照片",
+        ph: "输入消息...",
+        send: "发送",
+        detailBtn: "更多 / 详情",
+        expandMore: "继续阅读",
+        collapseLess: "收起",
+        micActive: "麦克风已启用",
+        justNow: "刚刚",
+        minAgo: "{n}分钟前",
+        hrAgo: "{n}小时前",
+        hello: "merhaba"
+      },
+      ko: {
+        title: "메시지",
+        settings: "설정",
+        catTheme: "테마 및 색상",
+        catBtn: "버튼",
+        catChat: "메시지",
+        lblTheme: "테마",
+        optThemeDefault: "다크",
+        optThemeNeon: "네온",
+        optThemeAmber: "웜",
+        optThemeEmerald: "에메랄드",
+        lblPalette: "팔레트",
+        optPalOcean: "스카이 / 바이올렛",
+        optPalSunset: "레드 / 오렌지",
+        optPalMint: "그린 / 시안",
+        lblAccent: "강조 색상",
+        lblCardRadius: "프레임 곡률",
+        lblBubbleRadius: "말풍선 곡률",
+        lblBtnStyle: "버튼 스타일",
+        optBtnStd: "기본",
+        optBtnPill: "알약",
+        optBtnSharp: "각진",
+        optBtnOutline: "외곽선",
+        lblBtnBg: "버튼 색상",
+        lblBtnText: "버튼 글자",
+        lblOutColor: "보낸 말풍선",
+        lblInColor: "받은 말풍선",
+        lblFontSize: "글자 크기",
+        lblAutoDelete: "자동 삭제",
+        optDelOff: "끔",
+        optDel10: "10초",
+        optDel30: "30초",
+        optDel60: "60초",
+        lblPreview: "사진 미리보기",
+        song: "노래",
+        photo: "사진",
+        video: "동영상",
+        audio: "오디오",
+        mic: "마이크",
+        all: "모두",
+        instantPhoto: "즉시 촬영",
+        galleryPhoto: "갤러리 사진",
+        ph: "메시지 입력...",
+        send: "전송",
+        detailBtn: "더보기 / 상세",
+        expandMore: "계속 보기",
+        collapseLess: "접기",
+        micActive: "마이크 활성",
+        justNow: "방금",
+        minAgo: "{n}분 전",
+        hrAgo: "{n}시간 전",
+        hello: "merhaba"
+      },
+      ar: {
+        title: "المراسلة",
+        settings: "الإعدادات",
+        catTheme: "السمة واللون",
+        catBtn: "الأزرار",
+        catChat: "المراسلة",
+        lblTheme: "السمة",
+        optThemeDefault: "ليلي",
+        optThemeNeon: "نيون",
+        optThemeAmber: "دافئ",
+        optThemeEmerald: "زمردي",
+        lblPalette: "اللوحة",
+        optPalOcean: "سماوي / بنفسجي",
+        optPalSunset: "أحمر / برتقالي",
+        optPalMint: "أخضر / فيروزي",
+        lblAccent: "اللون الأساسي",
+        lblCardRadius: "زوايا الإطار",
+        lblBubbleRadius: "زوايا الفقاعة",
+        lblBtnStyle: "نمط الأزرار",
+        optBtnStd: "قياسي",
+        optBtnPill: "دائري",
+        optBtnSharp: "حاد",
+        optBtnOutline: "محدد",
+        lblBtnBg: "لون الأزرار",
+        lblBtnText: "نص الأزرار",
+        lblOutColor: "فقاعة الإرسال",
+        lblInColor: "فقاعة الاستقبال",
+        lblFontSize: "حجم الخط",
+        lblAutoDelete: "الحذف التلقائي",
+        optDelOff: "إيقاف",
+        optDel10: "10ث",
+        optDel30: "30ث",
+        optDel60: "60ث",
+        lblPreview: "معاينة الصورة",
+        song: "أغنية",
+        photo: "صورة",
+        video: "فيديو",
+        audio: "صوت",
+        mic: "ميكروفون",
+        all: "الكل",
+        instantPhoto: "صورة فورية",
+        galleryPhoto: "صورة من المعرض",
+        ph: "اكتب رسالة...",
+        send: "إرسال",
+        detailBtn: "المزيد / التفاصيل",
+        expandMore: "متابعة",
+        collapseLess: "إخفاء",
+        micActive: "الميكروفون نشط",
+        justNow: "الآن",
+        minAgo: "منذ {n} د",
+        hrAgo: "منذ {n} س",
+        hello: "merhaba"
+      }
+    };
+
+    const LONG_LIMIT = 220;
+    const root = document.documentElement;
+    const messagesEl = document.getElementById("messages");
+    const fullSettings = document.getElementById("fullSettings");
+    const mediaDrawer = document.getElementById("mediaDrawer");
+    const photoSubPanel = document.getElementById("photoSubPanel");
+    const msgInput = document.getElementById("msgInput");
+    const previewToggle = document.getElementById("previewToggle");
+    const autoDeleteSelect = document.getElementById("autoDeleteSelect");
+
+    const messageRecords = [];
+
+    function getTexts() {
+      return dict[document.getElementById("langSelect").value] || dict.tk;
+    }
+
+    function formatClock(ts) {
+      return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatElapsed(ts) {
+      const t = getTexts();
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return t.justNow;
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return t.minAgo.replace("{n}", mins);
+      const hrs = Math.floor(mins / 60);
+      return t.hrAgo.replace("{n}", hrs);
+    }
+
+    function refreshElapsedTimes() {
+      messageRecords.forEach((rec) => {
+        rec.elapsedEl.textContent = `• ${formatElapsed(rec.ts)}`;
+      });
+    }
+
+    setInterval(refreshElapsedTimes, 15000);
+
+    function applyLang(code) {
+      const t = dict[code] || dict.tk;
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+      document.title = t.title;
+      document.getElementById("tTitle").textContent = t.title;
+      document.getElementById("settingsBtn").textContent = t.settings;
+      document.getElementById("settingsHeaderTitle").textContent = t.settings;
+
+      document.getElementById("catThemeLabel").textContent = t.catTheme;
+      document.getElementById("catBtnLabel").textContent = t.catBtn;
+      document.getElementById("catChatLabel").textContent = t.catChat;
+
+      document.getElementById("lblTheme").textContent = t.lblTheme;
+      document.getElementById("optThemeDefault").textContent = t.optThemeDefault;
+      document.getElementById("optThemeNeon").textContent = t.optThemeNeon;
+      document.getElementById("optThemeAmber").textContent = t.optThemeAmber;
+      document.getElementById("optThemeEmerald").textContent = t.optThemeEmerald;
+
+      document.getElementById("lblPalette").textContent = t.lblPalette;
+      document.getElementById("optPalOcean").textContent = t.optPalOcean;
+      document.getElementById("optPalSunset").textContent = t.optPalSunset;
+      document.getElementById("optPalMint").textContent = t.optPalMint;
+
+      document.getElementById("lblAccent").textContent = t.lblAccent;
+      document.getElementById("lblCardRadius").textContent = t.lblCardRadius;
+      document.getElementById("lblBubbleRadius").textContent = t.lblBubbleRadius;
+
+      document.getElementById("lblBtnStyle").textContent = t.lblBtnStyle;
+      document.getElementById("optBtnStd").textContent = t.optBtnStd;
+      document.getElementById("optBtnPill").textContent = t.optBtnPill;
+      document.getElementById("optBtnSharp").textContent = t.optBtnSharp;
+      document.getElementById("optBtnOutline").textContent = t.optBtnOutline;
+
+      document.getElementById("lblBtnBg").textContent = t.lblBtnBg;
+      document.getElementById("lblBtnText").textContent = t.lblBtnText;
+
+      document.getElementById("lblOutColor").textContent = t.lblOutColor;
+      document.getElementById("lblInColor").textContent = t.lblInColor;
+      document.getElementById("lblFontSize").textContent = t.lblFontSize;
+      document.getElementById("lblAutoDelete").textContent = t.lblAutoDelete;
+      document.getElementById("optDelOff").textContent = t.optDelOff;
+      document.getElementById("optDel10").textContent = t.optDel10;
+      document.getElementById("optDel30").textContent = t.optDel30;
+      document.getElementById("optDel60").textContent = t.optDel60;
+      document.getElementById("lblPreview").textContent = t.lblPreview;
+
+      document.getElementById("bSong").textContent = t.song;
+      document.getElementById("bPhoto").textContent = t.photo;
+      document.getElementById("bVideo").textContent = t.video;
+      document.getElementById("bAudio").textContent = t.audio;
+      document.getElementById("bMic").textContent = t.mic;
+      document.getElementById("bAll").textContent = t.all;
+      document.getElementById("instantPhotoBtn").textContent = t.instantPhoto;
+      document.getElementById("galleryPhotoBtn").textContent = t.galleryPhoto;
+
+      msgInput.placeholder = t.ph;
+      document.getElementById("sendBtn").textContent = t.send;
+
+      document.querySelectorAll(".detail-toggle").forEach((b) => {
+        b.textContent = t.detailBtn;
+      });
+
+      messageRecords.forEach((rec) => {
+        if (rec.isHello) {
+          rec.textNode.textContent = t.hello;
+          rec.fullText = t.hello;
+        }
+        if (rec.expandBtn) {
+          rec.expandBtn.textContent = rec.expanded ? t.collapseLess : t.expandMore;
+        }
+      });
+
+      refreshElapsedTimes();
+    }
+
+    document.getElementById("langSelect").addEventListener("change", (e) => applyLang(e.target.value));
+
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      fullSettings.classList.toggle("open");
+    });
+
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+      fullSettings.classList.remove("open");
+    });
+
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panelId = btn.getAttribute("data-cat");
+        const panel = document.getElementById(panelId);
+        panel.classList.toggle("open");
+      });
+    });
+
+    document.getElementById("themeSelect").addEventListener("change", (e) => {
+      document.body.setAttribute("data-theme", e.target.value);
+    });
+
+    document.getElementById("paletteSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (val === "ocean") {
+        root.style.setProperty("--accent-1", "#38bdf8");
+        root.style.setProperty("--accent-2", "#a855f7");
+      } else if (val === "sunset") {
+        root.style.setProperty("--accent-1", "#f43f5e");
+        root.style.setProperty("--accent-2", "#f97316");
+      } else {
+        root.style.setProperty("--accent-1", "#10b981");
+        root.style.setProperty("--accent-2", "#06b6d4");
+      }
+    });
+
+    document.getElementById("accentPicker").addEventListener("input", (e) => {
+      root.style.setProperty("--accent-1", e.target.value);
+    });
+
+    document.getElementById("cardRadiusRange").addEventListener("input", (e) => {
+      root.style.setProperty("--card-radius", `${e.target.value}px`);
+    });
+
+    document.getElementById("bubbleRadiusRange").addEventListener("input", (e) => {
+      root.style.setProperty("--bubble-radius", `${e.target.value}px`);
+    });
+
+    document.getElementById("btnStyleSelect").addEventListener("change", (e) => {
+      document.body.setAttribute("data-btn-style", e.target.value);
+    });
+
+    document.getElementById("btnBgPicker").addEventListener("input", (e) => {
+      root.style.setProperty("--btn-bg", e.target.value);
+    });
+
+    document.getElementById("btnTextPicker").addEventListener("input", (e) => {
+      root.style.setProperty("--btn-text", e.target.value);
+    });
+
+    document.getElementById("outColorPicker").addEventListener("input", (e) => {
+      root.style.setProperty("--msg-out-1", e.target.value);
+    });
+
+    document.getElementById("inColorPicker").addEventListener("input", (e) => {
+      root.style.setProperty("--msg-in-1", e.target.value);
+    });
+
+    document.getElementById("fontSizeRange").addEventListener("input", (e) => {
+      root.style.setProperty("--msg-size", `${e.target.value}px`);
+    });
+
+    function appendMessage({ text, file = null, showPreview = false, side = "out", isHello = false }) {
+      const t = getTexts();
+      const ts = Date.now();
+      const wrap = document.createElement("div");
+      wrap.className = `msg-wrap ${side}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      const textNode = document.createElement("span");
+      const isLong = !file && text.length > LONG_LIMIT;
+      let expanded = false;
+      let expandBtn = null;
+
+      textNode.textContent = isLong ? `${text.slice(0, LONG_LIMIT)}...` : text;
+      bubble.appendChild(textNode);
+
+      if (isLong) {
+        expandBtn = document.createElement("button");
+        expandBtn.type = "button";
+        expandBtn.className = "expand-btn";
+        expandBtn.textContent = t.expandMore;
+        expandBtn.addEventListener("click", () => {
+          const cur = getTexts();
+          expanded = !expanded;
+          textNode.textContent = expanded ? text : `${text.slice(0, LONG_LIMIT)}...`;
+          expandBtn.textContent = expanded ? cur.collapseLess : cur.expandMore;
+        });
+        bubble.appendChild(document.createElement("br"));
+        bubble.appendChild(expandBtn);
+      }
+
+      if (file) {
+        if (showPreview && file.type && file.type.startsWith("image/")) {
+          const img = document.createElement("img");
+          img.className = "media-thumb";
+          img.src = URL.createObjectURL(file);
+          img.alt = file.name;
+          bubble.appendChild(img);
+        }
+
+        const detBtn = document.createElement("button");
+        detBtn.type = "button";
+        detBtn.className = "detail-toggle";
+        detBtn.textContent = t.detailBtn;
+
+        const detBox = document.createElement("div");
+        detBox.className = "detail-box";
+        const modDate = file.lastModified ? new Date(file.lastModified).toLocaleString() : "-";
+        detBox.textContent = [
+          `name: ${file.name}`,
+          `size: ${file.size} B`,
+          `type: ${file.type || "-"}`,
+          `modified: ${modDate}`
+        ].join("\n");
+
+        detBtn.addEventListener("click", () => detBox.classList.toggle("open"));
+        bubble.appendChild(detBtn);
+        bubble.appendChild(detBox);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "meta-bar";
+
+      const clockEl = document.createElement("span");
+      clockEl.textContent = formatClock(ts);
+
+      const elapsedEl = document.createElement("span");
+      elapsedEl.textContent = `• ${formatElapsed(ts)}`;
+
+      meta.appendChild(clockEl);
+      meta.appendChild(elapsedEl);
+
+      if (side === "out") {
+        const ignoreBtn = document.createElement("button");
+        ignoreBtn.type = "button";
+        ignoreBtn.className = "sym-btn";
+        ignoreBtn.textContent = "⊘";
+
+        const seenBtn = document.createElement("button");
+        seenBtn.type = "button";
+        seenBtn.className = "sym-btn";
+        seenBtn.textContent = "◉";
+
+        const seenBadge = document.createElement("span");
+        seenBadge.className = "seen-mark";
+        seenBadge.textContent = "";
+
+        ignoreBtn.addEventListener("click", () => {
+          bubble.classList.toggle("ignored");
+        });
+
+        seenBtn.addEventListener("click", () => {
+          seenBadge.textContent = seenBadge.textContent ? "" : "✓✓";
+        });
+
+        meta.appendChild(ignoreBtn);
+        meta.appendChild(seenBtn);
+        meta.appendChild(seenBadge);
+      }
+
+      wrap.appendChild(bubble);
+      wrap.appendChild(meta);
+      messagesEl.appendChild(wrap);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+
+      const rec = {
+        ts,
+        elapsedEl,
+        textNode,
+        fullText: text,
+        expandBtn,
+        get expanded() { return expanded; },
+        isHello
+      };
+      messageRecords.push(rec);
+
+      const delSec = parseInt(autoDeleteSelect.value, 10);
+      if (delSec > 0) {
+        setTimeout(() => {
+          wrap.remove();
+        }, delSec * 1000);
+      }
+    }
+
+    function autoResizeTextarea() {
+      msgInput.style.height = "auto";
+      const maxH = 152;
+      msgInput.style.height = `${Math.min(msgInput.scrollHeight, maxH)}px`;
+    }
+
+    msgInput.addEventListener("input", autoResizeTextarea);
+
+    document.getElementById("newlineBtn").addEventListener("click", () => {
+      const start = msgInput.selectionStart ?? msgInput.value.length;
+      const end = msgInput.selectionEnd ?? msgInput.value.length;
+      msgInput.value = msgInput.value.slice(0, start) + "\n" + msgInput.value.slice(end);
+      msgInput.selectionStart = msgInput.selectionEnd = start + 1;
+      autoResizeTextarea();
+      msgInput.focus();
+    });
+
+    document.getElementById("composer").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = msgInput.value.trim();
+      if (!val) return;
+      appendMessage({ text: val, side: "out" });
+      msgInput.value = "";
+      autoResizeTextarea();
+    });
+
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("composer").requestSubmit();
+      }
+    });
+
+    document.getElementById("plusBtn").addEventListener("click", () => {
+      mediaDrawer.classList.toggle("open");
+      photoSubPanel.classList.remove("open");
+    });
+
+    const pickers = {
+      mp3: document.getElementById("pickMp3"),
+      mp4: document.getElementById("pickMp4"),
+      song: document.getElementById("pickSong"),
+      pdf: document.getElementById("pickPdf"),
+      video: document.getElementById("pickVideo"),
+      audio: document.getElementById("pickAudio"),
+      all: document.getElementById("pickAny")
+    };
+
+    function activateMicrophone() {
+      const t = getTexts();
+      appendMessage({ text: t.micActive, side: "out" });
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+          stream.getTracks().forEach((tr) => tr.stop());
+        }).catch(() => {});
+      }
+    }
+
+    document.querySelectorAll(".btn-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.getAttribute("data-type");
+        if (type === "photo") {
+          photoSubPanel.classList.toggle("open");
+          return;
+        }
+        photoSubPanel.classList.remove("open");
+        if (type === "mic") {
+          activateMicrophone();
+          return;
+        }
+        if (type === "all") {
+          activateMicrophone();
+          pickers.all.click();
+          return;
+        }
+        if (pickers[type]) {
+          pickers[type].click();
+        }
+      });
+    });
+
+    document.getElementById("instantPhotoBtn").addEventListener("click", () => {
+      document.getElementById("pickInstantPhoto").click();
+    });
+
+    document.getElementById("galleryPhotoBtn").addEventListener("click", () => {
+      document.getElementById("pickGalleryPhoto").click();
+    });
+
+    Object.values(pickers).concat([
+      document.getElementById("pickInstantPhoto"),
+      document.getElementById("pickGalleryPhoto")
+    ]).forEach((inputEl) => {
+      inputEl.addEventListener("change", () => {
+        const isPhotoPicker = inputEl.id === "pickInstantPhoto" || inputEl.id === "pickGalleryPhoto";
+        Array.from(inputEl.files).forEach((f) => {
+          appendMessage({
+            text: f.name,
+            file: f,
+            showPreview: isPhotoPicker && previewToggle.checked,
+            side: "out"
+          });
+        });
+        inputEl.value = "";
+      });
+    });
+
+    appendMessage({ text: getTexts().hello, side: "in", isHello: true });
+    applyLang("tk");
+  </script>
+</body>
+</html>
